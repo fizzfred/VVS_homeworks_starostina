@@ -1,42 +1,51 @@
-from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QLabel, QTextEdit
-from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import *
 import sys
+from PyQt6.QtCore import Qt
 
-
-class MainWindow(QWidget):
+class TextAnalyzer(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("GUI_Starostina")
-        self.resize(800, 600)
+        self.initUI()
         
-        layout = QVBoxLayout()
-        layout.setSpacing(10)
+    def initUI(self):
+        self.setWindowTitle('Анализатор текста')
+        self.setGeometry(100, 100, 600, 500)
         
-        input_label = QLabel("Введите текст для SEO анализа:")
-        input_label.setStyleSheet("font-weight: bold; font-size: 10px;")
-        layout.addWidget(input_label)
+       
+        central_widget = QWidget()
+        self.setCentralWidget(central_widget)
         
+        # Основной layout
+        main_layout = QVBoxLayout()
+        central_widget.setLayout(main_layout)
+        
+        
+        input_label = QLabel("Введите текст:")
+        main_layout.addWidget(input_label)
+        
+        # Поле для ввода текста со скроллбаром
         self.text_input = QTextEdit()
-        self.text_input.setMinimumHeight(200)
-        self.text_input.setMaximumHeight(300)
-        self.text_input.setPlaceholderText("Введите ваш текст здесь...")
-        layout.addWidget(self.text_input)
+        self.text_input.setAcceptRichText(False)
+        main_layout.addWidget(self.text_input)
         
-        result_label = QLabel("результат:")
-        result_label.setStyleSheet("font-weight: bold; font-size: 14px; margin-top: 10px;")
-        layout.addWidget(result_label)
+        # Кнопка для анализа
+        analyze_button = QPushButton("Анализировать текст")
+        analyze_button.clicked.connect(self.analyze_text)
+        main_layout.addWidget(analyze_button)
         
+        
+        result_label = QLabel("Результат:")
+        main_layout.addWidget(result_label)
+        
+        # Поле для вывода результата
         self.result_output = QTextEdit()
         self.result_output.setReadOnly(True)
-        self.result_output.setMinimumHeight(200)
-        self.result_output.setMaximumHeight(300)
-        self.result_output.setPlaceholderText("Здесь появится SEO анализ вашего текста...")
-        layout.addWidget(self.result_output)
+        main_layout.addWidget(self.result_output)
         
-        layout.addStretch()
-        self.setLayout(layout)
-        self.text_input.textChanged.connect(self.analyze_text)
-    
+        # Пространство внизу
+        main_layout.addStretch(1)
+        
     def analyze_text(self):
         text = self.text_input.toPlainText()
         
@@ -58,21 +67,20 @@ class MainWindow(QWidget):
         analysis = f"""SEO АНАЛИЗ ТЕКСТА:
 
 ОСНОВНЫЕ МЕТРИКИ:
-• Количество слов: {word_count}
-• Количество символов: {char_count}
-• Количество символов без пробелов: {char_no_spaces}
-• Количество абзацев: {paragraph_count}
+Количество слов: {word_count}
+Количество символов: {char_count}
+Количество символов без пробелов: {char_no_spaces}
+Количество абзацев: {paragraph_count}
 
 SEO-ПОКАЗАТЕЛИ:
-• {'✓ Наличие заголовка/тайтла' if has_title else '✗ Заголовок/тайтл не найден'}
-• {'✓ Ключевые слова обнаружены' if has_keywords else '✗ Ключевые слова не обнаружены'}
-• {'✓ Ссылки присутствуют' if has_links else '✗ Ссылки отсутствуют'}"""
+{'Наличие заголовка/тайтла' if has_title else 'Заголовок/тайтл не найден'}
+{'Ключевые слова обнаружены' if has_keywords else 'Ключевые слова не обнаружены'}
+{'Ссылки присутствуют' if has_links else 'Ссылки отсутствуют'}"""
         
         self.result_output.setPlainText(analysis)
 
 
-
 app = QApplication(sys.argv)
-window = MainWindow() 
+window = TextAnalyzer()
 window.show()
-app.exec()
+sys.exit(app.exec())
